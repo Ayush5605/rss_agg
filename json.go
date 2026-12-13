@@ -6,17 +6,29 @@ import (
 	"log"
 )
 
-func respondWithJSON(w http.ResponseWriter,code int,payload interface{}){
+func respondWithError(w http.ResponseWriter,code int,msg string){
+
+	type errorResponse struct{
+		Error string `json:"error"`
+	}
+	respondWithJSON(w,code,errorResponse{
+		Error:msg,
+	})
+
+}
+
+func respondWithJSON(w http.ResponseWriter,code int,payload any){
 	data,err :=json.Marshal(payload)
 
 	if err !=nil{
 		log.Printf("Failed to marshal JSON response %v",payload)
-	w.WriteHeader(500)
+	w.Header().Set("Content-Type","text/plain")
+	http.Error(w,"Internal Server Error",http.StatusInternalServerError)
 	return
 }
 
-w.Header().Add("Content-Type","application/json")
-w.WriteHeader(200)
+w.Header().Set("Content-Type","application/json")
+w.WriteHeader(code)
 w.Write(data)
 
 }
