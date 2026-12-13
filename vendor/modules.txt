@@ -12,6 +12,9 @@ github.com/go-chi/cors
 ## explicit; go 1.25.0
 github.com/go-sql-driver/mysql
 github.com/go-sql-driver/mysql/internal/compression
+# github.com/google/uuid v1.6.0
+## explicit
+github.com/google/uuid
 # github.com/joho/godotenv v1.5.1
 ## explicit; go 1.12
 github.com/joho/godotenv
