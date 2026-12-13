@@ -2,33 +2,33 @@ package main
 
 import (
 	"encoding/json"
-	"net/http"
 	"log"
+	"net/http"
 )
 
-func respondWithError(w http.ResponseWriter,code int,msg string){
+func respondWithError(w http.ResponseWriter, code int, msg string) {
 
-	type errorResponse struct{
+	type errorResponse struct {
 		Error string `json:"error"`
 	}
-	respondWithJSON(w,code,errorResponse{
-		Error:msg,
+	respondWithJSON(w, code, errorResponse{
+		Error: msg,
 	})
 
 }
 
-func respondWithJSON(w http.ResponseWriter,code int,payload any){
-	data,err :=json.Marshal(payload)
+func respondWithJSON(w http.ResponseWriter, code int, payload any) {
+	data, err := json.Marshal(payload)
 
-	if err !=nil{
-		log.Printf("Failed to marshal JSON response %v",payload)
-	w.Header().Set("Content-Type","text/plain")
-	http.Error(w,"Internal Server Error",http.StatusInternalServerError)
-	return
-}
+	if err != nil {
+		log.Printf("Failed to marshal JSON response %v", payload)
+		w.Header().Set("Content-Type", "text/plain")
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
 
-w.Header().Set("Content-Type","application/json")
-w.WriteHeader(code)
-w.Write(data)
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(code)
+	w.Write(data)
 
 }
