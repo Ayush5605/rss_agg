@@ -12,42 +12,45 @@ import (
 	// "github.com/go-chi/cors"
 )
 
-func main(){
+func main() {
 
 	fmt.Println("Hello world")
 
 	godotenv.Load()
 
-
 	portString := os.Getenv("PORT")
 
-	if portString ==""{
+	if portString == "" {
 		log.Fatal("PORT is not found in env")
 	}
 
-
-	router :=chi.NewRouter()
+	router := chi.NewRouter()
 
 	router.Use(cors.Handler(cors.Options{
 		AllowedOrigins:   []string{"https://*", "http://*"},
-    AllowedMethods:   []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
-    AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type", "X-CSRF-Token"},
-    ExposedHeaders:   []string{"Link"},
-    AllowCredentials: false,
-    MaxAge:           300,
+		AllowedMethods:   []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
+		AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type", "X-CSRF-Token"},
+		ExposedHeaders:   []string{"Link"},
+		AllowCredentials: false,
+		MaxAge:           300,
 	}))
+
+	v1Router := chi.NewRouter()
+
+	v1Router.Get("/healthz", handlerReadiness)
+	router.Mount("/v1", v1Router)
 
 	srv := &http.Server{
 		Handler: router,
-		Addr: ":"+portString,
+		Addr:    ":" + portString,
 	}
 
-	log.Printf("Server starting on port %v",portString)
+	log.Printf("Server starting on port %v", portString)
 	err := srv.ListenAndServe()
-	if err !=nil{
+	if err != nil {
 		log.Fatal(err)
 	}
 
-	fmt.Println("Port:",portString)
+	fmt.Println("Port:", portString)
 
 }
