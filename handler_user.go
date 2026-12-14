@@ -29,16 +29,23 @@ func (apiCfg *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
+	id := uuid.NewString()
+	now := time.Now().UTC()
+
 	err = apiCfg.DB.CreateUser(r.Context(), database.CreateUserParams{
-		ID:        uuid.NewString(),
-		CreatedAt: time.Now().UTC(),
-		UpdatedAt: time.Now().UTC(),
+		ID:        id,
+		CreatedAt: now,
+		UpdatedAt: now,
 		Name:      params.Name,
 	})
 	if err != nil {
 		respondWithError(w, 500, fmt.Sprintf("Couldn't create user: %v", err))
 		return
 	}
+	user, err := apiCfg.DB.GetUser(r.Context(), id)
+	if err != nil {
+		respondWithError(w, 500, fmt.Sprintf("Couldnt fetch user %v", err))
+	}
 
-	respondWithJSON(w, 201, struct{}{})
+	respondWithJSON(w, 201, databaseUserToUser(user))
 }
