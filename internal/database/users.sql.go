@@ -11,8 +11,10 @@ import (
 )
 
 const createUser = `-- name: CreateUser :exec
-INSERT INTO users(id, created_at, updated_at, name)
-VALUES (?, ?, ?, ?)
+INSERT INTO users(id, created_at, updated_at, name,api_key)
+VALUES (?, ?, ?, ?,
+  SHA2(RANDOM_BYTES(32), 256)
+  )
 `
 
 type CreateUserParams struct {
@@ -33,7 +35,7 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) error {
 }
 
 const getUser = `-- name: GetUser :one
-SELECT id, created_at, updated_at, name FROM users
+SELECT id, created_at, updated_at, name, api_key FROM users
 WHERE id = ?
 `
 
@@ -45,6 +47,25 @@ func (q *Queries) GetUser(ctx context.Context, id string) (User, error) {
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.Name,
+		&i.ApiKey,
+	)
+	return i, err
+}
+
+const getUserByAPIKey = `-- name: GetUserByAPIKey :one
+SELECT id, created_at, updated_at, name, api_key FROM users
+WHERE api_key = ?
+`
+
+func (q *Queries) GetUserByAPIKey(ctx context.Context, apiKey string) (User, error) {
+	row := q.db.QueryRowContext(ctx, getUserByAPIKey, apiKey)
+	var i User
+	err := row.Scan(
+		&i.ID,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.Name,
+		&i.ApiKey,
 	)
 	return i, err
 }
