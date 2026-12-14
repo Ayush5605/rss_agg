@@ -7,7 +7,7 @@ CREATE TABLE feeds (
         ON UPDATE CURRENT_TIMESTAMP,
     name VARCHAR(255) NOT NULL,
     url VARCHAR(191) NOT NULL UNIQUE,
-    user_id CHAR(36),
+    user_id CHAR(36) NOT NULL,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
