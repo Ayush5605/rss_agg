@@ -7,11 +7,11 @@ import (
 	"net/http"
 	"os"
 
-	_ "github.com/go-sql-driver/mysql"
+	database "github.com/Ayush5605/rss_agg/internal/database"
 	"github.com/go-chi/chi"
 	"github.com/go-chi/cors"
+	_ "github.com/go-sql-driver/mysql"
 	"github.com/joho/godotenv"
-database "github.com/Ayush5605/rss_agg/internal/database"
 )
 
 type apiConfig struct {
@@ -38,9 +38,6 @@ func main() {
 		log.Fatal("Cannot connect to database")
 	}
 
-	
-	
-
 	apiCfg := apiConfig{
 		DB: database.New(conn),
 	}
@@ -58,8 +55,9 @@ func main() {
 
 	v1Router := chi.NewRouter()
 	// v1Router.Get("/healthz", handlerReadiness)
-	v1Router.Post("/users",apiCfg.handlerCreateUser)
-	v1Router.Get("/users",apiCfg.middlewareAuth(apiCfg.handlerGetUser))
+	v1Router.Post("/users", apiCfg.handlerCreateUser)
+	v1Router.Get("/users", apiCfg.middlewareAuth(apiCfg.handlerGetUser))
+	v1Router.Post("/feeds", apiCfg.middlewareAuth(apiCfg.handlerCreateFeed))
 	router.Mount("/v1", v1Router)
 
 	srv := &http.Server{
