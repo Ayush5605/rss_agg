@@ -48,12 +48,12 @@ func (apiCfg *apiConfig) handlerCreateFeedFollow(w http.ResponseWriter, r *http.
 	respondWithJSON(w, 201, databaseFeedToFollows(feed_follow))
 }
 
-// func (apiCfg *apiConfig) handlerGetFeeds(w http.ResponseWriter,r *http.Request){
-// 	feeds, err := apiCfg.DB.GetAllFeeds(r.Context())
-// 	if err != nil {
-// 		respondWithError(w, 500, fmt.Sprintf("Couldnt fetch feed %v", err))
-// 	}
+func (apiCfg *apiConfig) handlerGetFeedFollows(w http.ResponseWriter,r *http.Request,user database.User ){
+	feeds, err := apiCfg.DB.GetFeedFollowsForUser(r.Context(),user.ID)
+	if err != nil {
+		respondWithError(w, 500, fmt.Sprintf("Couldnt fetch feed followed by users %v", err))
+	}
 
-// 	respondWithJSON(w, 201,databaseFeedToFeeds(feeds) )
+	respondWithJSON(w, 201,databaseFeedFollowsToFeeds(feeds) )
 
-// }
+}
