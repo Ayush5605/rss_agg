@@ -52,7 +52,19 @@ func (apiCfg *apiConfig) handlerCreateFeed(w http.ResponseWriter, r *http.Reques
 	}
 	
 
+	respondWithJSON(w, 201,databaseFeedToFeed(feeds) )
+}
+
+
+func (apiCfg *apiConfig) handlerGetFeeds(w http.ResponseWriter,r *http.Request){
+	feeds, err := apiCfg.DB.GetAllFeeds(r.Context())
+	if err != nil {
+		respondWithError(w, 500, fmt.Sprintf("Couldnt fetch feed %v", err))
+	}
+	
+
 	respondWithJSON(w, 201,databaseFeedToFeeds(feeds) )
+
 }
 
 

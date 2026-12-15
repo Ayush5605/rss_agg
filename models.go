@@ -23,6 +23,14 @@ type Feed struct {
 	UserID    string    `json:"user_id"`
 }
 
+type FeedFollow struct {
+	ID        string    `json:"id"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+	UserID    string    `json:"user_id"`
+	FeedID    string    `json:"feed_id"`
+}
+
 func databaseUserToUser(dbUser database.User) User {
 	return User{
 		ID:        dbUser.ID,
@@ -36,7 +44,6 @@ func databaseUserToUser(dbUser database.User) User {
 
 func databaseFeedToFeed(dbFeed database.Feed) Feed {
 
-	
 	return Feed{
 		ID:        dbFeed.ID,
 		CreatedAt: dbFeed.CreatedAt,
@@ -47,11 +54,23 @@ func databaseFeedToFeed(dbFeed database.Feed) Feed {
 	}
 }
 
-func databaseFeedToFeeds(dbFeeds []database.Feed)[]Feed{
-	feeds :=[]Feed{}
+func databaseFeedToFeeds(dbFeeds []database.Feed) []Feed {
+	feeds := []Feed{}
 
-	for _,dbFeed :=range dbFeeds{
-		feeds=append(feeds,databaseFeedToFeed(dbFeed))
+	for _, dbFeed := range dbFeeds {
+		feeds = append(feeds, databaseFeedToFeed(dbFeed))
 	}
 	return feeds
+}
+
+func databaseFeedToFollows(dbFeedFollow database.FeedFollow) FeedFollow {
+
+	return FeedFollow{
+		ID:        dbFeedFollow.ID,
+		CreatedAt: dbFeedFollow.CreatedAt,
+		UpdatedAt: dbFeedFollow.UpdatedAt,
+
+		UserID: dbFeedFollow.UserID,
+		FeedID: dbFeedFollow.FeedID,
+	}
 }

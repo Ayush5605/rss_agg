@@ -36,13 +36,12 @@ func (q *Queries) CreateFeed(ctx context.Context, arg CreateFeedParams) error {
 	return err
 }
 
-const getFeed = `-- name: GetFeed :many
+const getAllFeeds = `-- name: GetAllFeeds :many
 SELECT id, created_at, updated_at, name, url, user_id FROM feeds
-WHERE id = ?
 `
 
-func (q *Queries) GetFeed(ctx context.Context, id string) ([]Feed, error) {
-	rows, err := q.db.QueryContext(ctx, getFeed, id)
+func (q *Queries) GetAllFeeds(ctx context.Context) ([]Feed, error) {
+	rows, err := q.db.QueryContext(ctx, getAllFeeds)
 	if err != nil {
 		return nil, err
 	}
@@ -69,4 +68,23 @@ func (q *Queries) GetFeed(ctx context.Context, id string) ([]Feed, error) {
 		return nil, err
 	}
 	return items, nil
+}
+
+const getFeed = `-- name: GetFeed :one
+SELECT id, created_at, updated_at, name, url, user_id FROM feeds
+WHERE id = ?
+`
+
+func (q *Queries) GetFeed(ctx context.Context, id string) (Feed, error) {
+	row := q.db.QueryRowContext(ctx, getFeed, id)
+	var i Feed
+	err := row.Scan(
+		&i.ID,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.Name,
+		&i.Url,
+		&i.UserID,
+	)
+	return i, err
 }
