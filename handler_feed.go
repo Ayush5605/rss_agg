@@ -46,13 +46,13 @@ func (apiCfg *apiConfig) handlerCreateFeed(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	feed, err := apiCfg.DB.GetFeed(r.Context(), id)
+	feeds, err := apiCfg.DB.GetFeed(r.Context(), id)
 	if err != nil {
 		respondWithError(w, 500, fmt.Sprintf("Couldnt fetch feed %v", err))
 	}
 	
 
-	respondWithJSON(w, 201,databaseFeedToFeed(feed) )
+	respondWithJSON(w, 201,databaseFeedToFeeds(feeds) )
 }
 
 

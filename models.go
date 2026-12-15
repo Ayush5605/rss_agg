@@ -35,6 +35,8 @@ func databaseUserToUser(dbUser database.User) User {
 }
 
 func databaseFeedToFeed(dbFeed database.Feed) Feed {
+
+	
 	return Feed{
 		ID:        dbFeed.ID,
 		CreatedAt: dbFeed.CreatedAt,
@@ -43,4 +45,13 @@ func databaseFeedToFeed(dbFeed database.Feed) Feed {
 		Url:       dbFeed.Url,
 		UserID:    dbFeed.UserID,
 	}
+}
+
+func databaseFeedToFeeds(dbFeeds []database.Feed)[]Feed{
+	feeds :=[]Feed{}
+
+	for _,dbFeed :=range dbFeeds{
+		feeds=append(feeds,databaseFeedToFeed(dbFeed))
+	}
+	return feeds
 }
