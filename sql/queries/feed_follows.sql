@@ -14,3 +14,8 @@ WHERE id = ?;
 SELECT * FROM feed_follows
 WHERE user_id = ?;
 
+
+-- name: DeleteFeedFollow :exec
+DELETE FROM feed_follows 
+WHERE id=? AND user_id=?;  
+

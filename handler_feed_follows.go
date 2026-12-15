@@ -7,6 +7,7 @@ import (
 	"time"
 
 	database "github.com/Ayush5605/rss_agg/internal/database"
+	"github.com/go-chi/chi"
 	"github.com/google/uuid"
 )
 
@@ -48,12 +49,27 @@ func (apiCfg *apiConfig) handlerCreateFeedFollow(w http.ResponseWriter, r *http.
 	respondWithJSON(w, 201, databaseFeedToFollows(feed_follow))
 }
 
-func (apiCfg *apiConfig) handlerGetFeedFollows(w http.ResponseWriter,r *http.Request,user database.User ){
-	feeds, err := apiCfg.DB.GetFeedFollowsForUser(r.Context(),user.ID)
+func (apiCfg *apiConfig) handlerGetFeedFollows(w http.ResponseWriter, r *http.Request, user database.User) {
+	feeds, err := apiCfg.DB.GetFeedFollowsForUser(r.Context(), user.ID)
 	if err != nil {
 		respondWithError(w, 500, fmt.Sprintf("Couldnt fetch feed followed by users %v", err))
 	}
 
-	respondWithJSON(w, 201,databaseFeedFollowsToFeeds(feeds) )
+	respondWithJSON(w, 201, databaseFeedFollowsToFeeds(feeds))
 
+}
+
+func (apiCfg *apiConfig) handlerDeleteFeedFollow(w http.ResponseWriter, r *http.Request, user database.User) {
+	feedFollowId := chi.URLParam(r, "feedFollowID")
+
+	err := apiCfg.DB.DeleteFeedFollow(r.Context(), database.DeleteFeedFollowParams{
+		ID:     feedFollowId,
+		UserID: user.ID,
+	})
+	if err != nil {
+		respondWithError(w, 500, fmt.Sprintf("couldnt delete feed %v", err))
+		return
+	}
+
+	respondWithJSON(w, 200, struct{}{})
 }
