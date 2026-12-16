@@ -1,2 +1,3 @@
 rss_agg
 .env
+.dockerignore
