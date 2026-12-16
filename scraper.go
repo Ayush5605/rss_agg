@@ -2,11 +2,13 @@ package main
 
 import (
 	"context"
+	"database/sql"
 	"log"
 	"sync"
 	"time"
 
 	database "github.com/Ayush5605/rss_agg/internal/database"
+	"github.com/google/uuid"
 )
 
 func startScraping(
@@ -39,23 +41,52 @@ func startScraping(
 
 }
 
-func scrapeFeed(db *database.Queries,wg *sync.WaitGroup,feed database.Feed){
+func scrapeFeed(db *database.Queries, wg *sync.WaitGroup, feed database.Feed) {
 	defer wg.Done()
 
-	err :=db.MarkFeedFetched(context.Background(),feed.ID)
-	if err !=nil{
-		log.Println("Error marking feed as fetched ",err)
+	err := db.MarkFeedFetched(context.Background(), feed.ID)
+	if err != nil {
+		log.Println("Error marking feed as fetched:", err)
+		return
 	}
 
-	rssFeed,err :=urlToFeed(feed.Url)
-	if err !=nil{
-		log.Println("Error fetching feed:",err)
+	rssFeed, err := urlToFeed(feed.Url)
+	if err != nil {
+		log.Println("Error fetching feed:", err)
+		return
 	}
 
-	for _,item :=range rssFeed.Channel.Item{
-		log.Println("Found Post",item.Title)
+	for _, item := range rssFeed.Channel.Item {
+		description := sql.NullString{}
+		if item.Description != "" {
+			description.String = item.Description
+			description.Valid = true
+		}
+
+		pubAt, err := time.Parse(time.RFC1123Z, item.PubDate)
+		if err != nil {
+			pubAt, err = time.Parse(time.RFC1123, item.PubDate)
+			if err != nil {
+				log.Printf("Couldn't parse date %q: %v", item.PubDate, err)
+				continue
+			}
+		}
+
+		now := time.Now().UTC()
+		err = db.CreatePost(context.Background(), database.CreatePostParams{
+			ID:          uuid.NewString(),
+			CreatedAt:   now,
+			UpdatedAt:   now,
+			Title:       item.Title,
+			Description: description,
+			PublishedAt: pubAt,
+			Url:         item.Link,
+			FeedID:      feed.ID,
+		})
+		if err != nil {
+			log.Printf("Couldn't create post %q: %v", item.Title, err)
+		}
 	}
 
-	log.Printf("Feed %s collected,%v posts found",feed.Name,len(rssFeed.Channel.Item))
-
+	log.Printf("Feed %s collected, %d posts found", feed.Name, len(rssFeed.Channel.Item))
 }
