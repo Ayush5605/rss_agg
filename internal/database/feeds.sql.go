@@ -37,7 +37,7 @@ func (q *Queries) CreateFeed(ctx context.Context, arg CreateFeedParams) error {
 }
 
 const getAllFeeds = `-- name: GetAllFeeds :many
-SELECT id, created_at, updated_at, name, url, user_id, last_fetched_at FROM feeds
+SELECT id, created_at, updated_at, name, url, user_id FROM feeds
 `
 
 func (q *Queries) GetAllFeeds(ctx context.Context) ([]Feed, error) {
@@ -56,7 +56,6 @@ func (q *Queries) GetAllFeeds(ctx context.Context) ([]Feed, error) {
 			&i.Name,
 			&i.Url,
 			&i.UserID,
-			&i.LastFetchedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -72,7 +71,7 @@ func (q *Queries) GetAllFeeds(ctx context.Context) ([]Feed, error) {
 }
 
 const getFeed = `-- name: GetFeed :one
-SELECT id, created_at, updated_at, name, url, user_id, last_fetched_at FROM feeds
+SELECT id, created_at, updated_at, name, url, user_id FROM feeds
 WHERE id = ?
 `
 
@@ -86,42 +85,6 @@ func (q *Queries) GetFeed(ctx context.Context, id string) (Feed, error) {
 		&i.Name,
 		&i.Url,
 		&i.UserID,
-		&i.LastFetchedAt,
 	)
 	return i, err
-}
-
-const getNextFeedToFetch = `-- name: GetNextFeedToFetch :one
-
-SELECT id, created_at, updated_at, name, url, user_id, last_fetched_at FROM feeds
-ORDER BY last_fetched_at IS NOT NULL ASC
-LIMIT 1
-`
-
-func (q *Queries) GetNextFeedToFetch(ctx context.Context) (Feed, error) {
-	row := q.db.QueryRowContext(ctx, getNextFeedToFetch)
-	var i Feed
-	err := row.Scan(
-		&i.ID,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-		&i.Name,
-		&i.Url,
-		&i.UserID,
-		&i.LastFetchedAt,
-	)
-	return i, err
-}
-
-const markFeedFetched = `-- name: MarkFeedFetched :exec
-UPDATE feeds
-SET
-    last_fetched_at = NOW(),
-    updated_at = NOW()
-WHERE id = ?
-`
-
-func (q *Queries) MarkFeedFetched(ctx context.Context, id string) error {
-	_, err := q.db.ExecContext(ctx, markFeedFetched, id)
-	return err
 }
