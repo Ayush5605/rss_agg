@@ -1,0 +1,16 @@
+-- +goose Up
+CREATE TABLE posts (
+    id CHAR(36) PRIMARY KEY,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+    title VARCHAR(255) NOT NULL,
+    description TEXT NULL,
+    published_at DATETIME NOT NULL,
+    url VARCHAR(255) NOT NULL UNIQUE,
+    feed_id CHAR(36) NOT NULL,
+    FOREIGN KEY (feed_id) REFERENCES feeds(id) ON DELETE CASCADE
+);
+
+-- +goose Down
+DROP TABLE posts;

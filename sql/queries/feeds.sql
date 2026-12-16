@@ -11,11 +11,12 @@ WHERE id = ?;
 SELECT * FROM feeds;
 
 
--- name: GetNextFeedToFetch :one
 
+
+-- name: GetNextFeedToFetch :many
 SELECT * FROM feeds
-ORDER BY last_fetched_at IS NOT NULL ASC
-LIMIT 1;
+ORDER BY last_fetched_at ASC
+LIMIT ?;
 
 
 

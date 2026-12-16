@@ -1,0 +1,11 @@
+-- name: CreatePost :exec
+INSERT IGNORE INTO posts (id, title, description, published_at, url, feed_id)
+VALUES (?, ?, ?, ?, ?, ?);
+
+-- name: GetPostsForUser :many
+SELECT posts.*
+FROM posts
+JOIN feed_follows ON feed_follows.feed_id = posts.feed_id
+WHERE feed_follows.user_id = ?
+ORDER BY posts.published_at DESC
+LIMIT ?;

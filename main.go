@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"time"
 
 	database "github.com/Ayush5605/rss_agg/internal/database"
 	"github.com/go-chi/chi"
@@ -38,9 +39,14 @@ func main() {
 		log.Fatal("Cannot connect to database")
 	}
 
+	db :=database.New(conn)
 	apiCfg := apiConfig{
-		DB: database.New(conn),
+		DB: db,
 	}
+
+	
+
+	go startScraping(db,10,time.Minute)
 
 	router := chi.NewRouter()
 
