@@ -12,12 +12,14 @@ import (
 )
 
 const createPost = `-- name: CreatePost :exec
-INSERT IGNORE INTO posts (id, title, description, published_at, url, feed_id)
-VALUES (?, ?, ?, ?, ?, ?)
+INSERT IGNORE INTO posts (id, created_at, updated_at,title, description, published_at, url, feed_id)
+VALUES (?, ?, ?, ?, ?, ?,?,?)
 `
 
 type CreatePostParams struct {
 	ID          string
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
 	Title       string
 	Description sql.NullString
 	PublishedAt time.Time
@@ -28,6 +30,8 @@ type CreatePostParams struct {
 func (q *Queries) CreatePost(ctx context.Context, arg CreatePostParams) error {
 	_, err := q.db.ExecContext(ctx, createPost,
 		arg.ID,
+		arg.CreatedAt,
+		arg.UpdatedAt,
 		arg.Title,
 		arg.Description,
 		arg.PublishedAt,

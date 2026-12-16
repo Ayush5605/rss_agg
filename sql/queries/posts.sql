@@ -1,6 +1,6 @@
 -- name: CreatePost :exec
-INSERT IGNORE INTO posts (id, title, description, published_at, url, feed_id)
-VALUES (?, ?, ?, ?, ?, ?);
+INSERT IGNORE INTO posts (id, created_at, updated_at,title, description, published_at, url, feed_id)
+VALUES (?, ?, ?, ?, ?, ?,?,?);
 
 -- name: GetPostsForUser :many
 SELECT posts.*
